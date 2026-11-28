@@ -1592,12 +1592,6 @@ async fn main() {
                     } else {
                         settings.particles
                     };
-                    #[cfg(target_arch = "wasm32")]
-                    let desired_particles = if desired_particles == pause::ParticleStyle::GasPhysics {
-                        pause::ParticleStyle::Physics
-                    } else {
-                        desired_particles
-                    };
                     if g.particles == pause::ParticleStyle::GasPhysics
                         && desired_particles != pause::ParticleStyle::GasPhysics
                     {

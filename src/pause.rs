@@ -73,15 +73,6 @@ pub enum ParticleStyle {
 
 impl ParticleStyle {
     pub fn cycle(self, forward: bool) -> ParticleStyle {
-        #[cfg(target_arch = "wasm32")]
-        {
-            let _ = forward;
-            return match self {
-                ParticleStyle::Classic => ParticleStyle::Physics,
-                ParticleStyle::Physics | ParticleStyle::GasPhysics => ParticleStyle::Classic,
-            };
-        }
-        #[cfg(not(target_arch = "wasm32"))]
         match (self, forward) {
             (ParticleStyle::Classic, true) | (ParticleStyle::GasPhysics, false) => ParticleStyle::Physics,
             (ParticleStyle::Physics, true) | (ParticleStyle::Classic, false) => ParticleStyle::GasPhysics,
@@ -201,7 +192,7 @@ impl Default for Settings {
             hud_scale: 1.0,
             reduce_flashes: false,
             colour_assist: false,
-            particles: ParticleStyle::Physics,
+            particles: ParticleStyle::GasPhysics,
             button_icons: crate::icons::AUTO,
             rumble: true,
         }
@@ -1350,7 +1341,7 @@ mod tests {
             hud_scale: 1.25,
             reduce_flashes: true,
             colour_assist: true,
-            particles: ParticleStyle::Physics,
+            particles: ParticleStyle::GasPhysics,
             button_icons: 2,
             rumble: false,
         };

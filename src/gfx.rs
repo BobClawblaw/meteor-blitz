@@ -971,11 +971,12 @@ varying highp vec2 uv;
 varying lowp vec4 color;
 varying highp vec2 canvas;
 uniform sampler2D Texture;
+uniform float DyeScale;
 uniform vec3 LightPos[12];
 uniform vec3 LightColor[12];
 
 void main() {
-    vec4 d = texture2D(Texture, uv);
+    vec4 d = texture2D(Texture, uv) * DyeScale;
     float plasma_lum = max(d.r, max(d.g, d.b));
     if (plasma_lum < 0.012) {
         discard;
@@ -983,10 +984,10 @@ void main() {
 
     // 3D volumetric fluid normal from 512x512 central differences.
     const float e = 1.0 / 512.0;
-    float hL = length(texture2D(Texture, uv - vec2(e, 0.0)).rgb);
-    float hR = length(texture2D(Texture, uv + vec2(e, 0.0)).rgb);
-    float hB = length(texture2D(Texture, uv - vec2(0.0, e)).rgb);
-    float hT = length(texture2D(Texture, uv + vec2(0.0, e)).rgb);
+    float hL = length(texture2D(Texture, uv - vec2(e, 0.0)).rgb) * DyeScale;
+    float hR = length(texture2D(Texture, uv + vec2(e, 0.0)).rgb) * DyeScale;
+    float hB = length(texture2D(Texture, uv - vec2(0.0, e)).rgb) * DyeScale;
+    float hT = length(texture2D(Texture, uv + vec2(0.0, e)).rgb) * DyeScale;
     vec3 N = normalize(vec3((hL - hR) * 2.8, (hB - hT) * 2.8, 0.45));
 
     vec3 L = normalize(vec3(-0.55, -0.65, 0.52));
@@ -1401,6 +1402,7 @@ impl Canvas {
                 uniforms: vec![
                     UniformDesc::new("NdcToCanvas", UniformType::Float4),
                     UniformDesc::new("NdcOffset", UniformType::Float2),
+                    UniformDesc::new("DyeScale", UniformType::Float1),
                     UniformDesc::new("LightPos", UniformType::Float3).array(MAX_LIGHTS),
                     UniformDesc::new("LightColor", UniformType::Float3).array(MAX_LIGHTS),
                 ],
@@ -1938,6 +1940,7 @@ impl Canvas {
             return;
         }
         let dye_tex = fluid.dye_texture().clone();
+        let dye_scale = fluid.dye_scale();
         drop(fluid);
 
         let centre = vec2(CANVAS_W * 0.5, CANVAS_H * 0.5);
@@ -1965,6 +1968,7 @@ impl Canvas {
         let (m, offset) = ndc_to_canvas(view_w(), self.zoom.get());
         self.gas_mat.set_uniform("NdcToCanvas", m);
         self.gas_mat.set_uniform("NdcOffset", offset);
+        self.gas_mat.set_uniform("DyeScale", dye_scale);
         let lights = self.lights.borrow();
         let mut pos = [Vec3::ZERO; MAX_LIGHTS];
         let mut color = [Vec3::ZERO; MAX_LIGHTS];
